@@ -1,4 +1,5 @@
-// Removes floating point noise from a result, so 0.1 + 0.2 shows 0.3 instead of 0.30000000000000004
+// Shows a result without floating point noise (0.1 + 0.2 gives 0.3) and with at most 10 decimals
 export function formatNumber(value) {
-  return String(parseFloat(value.toPrecision(12)))
+  if (Number.isInteger(value)) return String(value) // whole numbers keep all their digits
+  return String(Number(Number(value.toPrecision(15)).toFixed(10)))
 }

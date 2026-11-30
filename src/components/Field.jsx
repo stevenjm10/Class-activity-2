@@ -1,13 +1,16 @@
 import ErrorMessage from './ErrorMessage.jsx'
 
-// Label + form control + error message.
-// The control (input, select, textarea) is passed as children and must use the same id.
-export default function Field({ id, label, error, className = '', children }) {
+// Label + control + error, connected to React Hook Form by its name.
+// `as` chooses the control: 'input' (default), 'select' or 'textarea'.
+export default function Field({ name, label, form, as: Control = 'input', hint, className = '', ...props }) {
+  const error = form.formState.errors[name]
+
   return (
     <div className={`field ${className}`.trim()}>
-      <label htmlFor={id}>{label}</label>
-      {children}
-      <ErrorMessage>{error}</ErrorMessage>
+      <label htmlFor={name}>{label}</label>
+      <Control id={name} aria-invalid={Boolean(error)} {...props} {...form.register(name)} />
+      {hint}
+      <ErrorMessage>{error?.message}</ErrorMessage>
     </div>
   )
 }
