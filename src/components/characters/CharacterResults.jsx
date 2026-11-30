@@ -7,10 +7,15 @@ import CharacterDetail from './CharacterDetail.jsx'
 import Pagination from './Pagination.jsx'
 
 // Results for one search. The parent gives it key={name}, so a new search starts again on page 1.
-export default function CharacterResults({ name }) {
+export default function CharacterResults({ name, onActivity }) {
   const [page, setPage] = useState(1)
   const [selected, setSelected] = useState(null)
   const { data, error, retry } = useCharacters(name, page)
+
+  const select = (character) => {
+    setSelected(character)
+    onActivity(`Rick and Morty: ${character.name}`)
+  }
 
   if (error) {
     return (
@@ -35,7 +40,7 @@ export default function CharacterResults({ name }) {
       <ul className="rm-list">
         {data.results.map((character) => (
           <li key={character.id}>
-            <CharacterCard character={character} onSelect={setSelected} />
+            <CharacterCard character={character} onSelect={select} />
           </li>
         ))}
       </ul>

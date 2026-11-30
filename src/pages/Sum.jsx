@@ -11,8 +11,8 @@ import { formatNumber } from '../utils/formatNumber.js'
 const MAX_HISTORY = 3
 const NUMBER_INPUT = { type: 'number', step: 'any', inputMode: 'decimal', placeholder: '0' }
 
-// Page 1 - Sum: adds two numbers and keeps the last few results
-export default function Sum({ onBack }) {
+// Page 2 - Sum: adds two numbers and keeps the last few results
+export default function Sum({ onBack, onActivity }) {
   const [result, setResult] = useState(null) // { a, b, total }
   const [history, setHistory] = useState([])
 
@@ -23,6 +23,7 @@ export default function Sum({ onBack }) {
     const entry = { a: formatNumber(num1), b: formatNumber(num2), total: formatNumber(num1 + num2) }
     setResult(entry)
     setHistory((previous) => [entry, ...previous].slice(0, MAX_HISTORY))
+    onActivity(`Sum: ${entry.a} + ${entry.b} = ${entry.total}`)
   }
 
   const clear = () => {
@@ -54,7 +55,7 @@ export default function Sum({ onBack }) {
 
       {history.length > 0 && (
         <div className="sum-history">
-          <h2>Recent sums</h2>
+          <h2 className="section-title">Recent sums</h2>
           <ul>
             {history.map((entry, index) => (
               <li key={index}>

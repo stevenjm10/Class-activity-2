@@ -1,6 +1,6 @@
 # Class-activity-2
 
-Web Programming class activity: a **React** app with a login, a menu and **4 pages**.
+Web Programming class activity: a **React** app with a login, a menu and **5 pages**.
 
 ## Run
 
@@ -20,10 +20,11 @@ Open the URL shown in the terminal (http://localhost:5173 by default). Any non-e
 ## Flow
 
 ```
-Login ──► Menu ──► 1. Sum
-            ▲      2. Calculator
-            │      3. Form
-            │      4. Rick and Morty
+Login ──► Menu ──► 1. Dashboard
+            ▲      2. Sum
+            │      3. Calculator
+            │      4. Form
+            │      5. Rick and Morty
             └────── "← Back to menu"
 ```
 
@@ -45,16 +46,17 @@ src/
 ├── index.css                All styles, ordered: palette → base → shared components → pages
 │
 ├── app/                     App shell (not pages): sign in, menu and navigation
-│   ├── App.jsx              Keeps the signed-in user and the open screen in state
+│   ├── App.jsx              Keeps the signed-in user, the open screen and the activity in state
 │   ├── Login.jsx            Sign-in screen (React Hook Form + Zod)
 │   ├── Menu.jsx             One button per page in screens.js
-│   └── screens.js           List of the 4 pages: id, menu label and component
+│   └── screens.js           List of the 5 pages: id, menu label and component
 │
-├── pages/                   The 4 pages of the activity
-│   ├── Sum.jsx              1. Adds two numbers, shows the last 3 sums
-│   ├── Calculator.jsx       2. Calculator drawn from a list of keys
-│   ├── Form.jsx             3. Registration form
-│   └── Characters.jsx       4. Rick and Morty character search
+├── pages/                   The 5 pages of the activity
+│   ├── Dashboard.jsx        1. Summary of what the user did in the other pages
+│   ├── Sum.jsx              2. Adds two numbers, shows the last 3 sums
+│   ├── Calculator.jsx       3. Calculator drawn from a list of keys
+│   ├── Form.jsx             4. Registration form
+│   └── Characters.jsx       5. Rick and Morty character search
 │
 ├── components/              Reusable pieces (no page-specific logic)
 │   ├── Card.jsx             Centered white card with a title (every screen except Rick and Morty)
@@ -96,12 +98,13 @@ src/
 
 ### Simulated navigation (no router)
 
-`src/app/App.jsx` keeps two pieces of state:
+`src/app/App.jsx` keeps three pieces of state:
 
 - `user`: `null` until someone signs in.
 - `screenId`: `null` means the menu; otherwise the `id` of a page from `screens.js`.
+- `activity`: what the user did, newest first. Pages add to it with `onActivity(text)` and the Dashboard shows it. It is kept in `App` because a page loses its own state when it closes.
 
-Pages receive callbacks as props (`onBack`, `onOpen`, `onLogout`) and call them to change the screen. The URL never changes.
+Pages receive callbacks as props (`onBack`, `onOpen`, `onLogout`, `onActivity`) and call them to change the screen. The URL never changes.
 
 ### Conditional rendering
 
@@ -110,6 +113,7 @@ Pages receive callbacks as props (`onBack`, `onOpen`, `onLogout`) and call them 
 | Early `return` | `App.jsx` | Login if there is no user, Menu if no page is open, otherwise the open page |
 | Early `return` | `CharacterResults.jsx` | Error, loading, "no results" or the list of characters |
 | Component that returns `null` | `ErrorMessage.jsx` | Shows the error only when there is a message |
+| Ternary `? :` | `Dashboard.jsx` | The recent activity, or a message when there is none |
 | Ternary `? :` | `Form.jsx` | The form, or the summary after submitting |
 | Ternary `? :` | `Sum.jsx` | "Result" and 0, or the last operation and its total |
 | `&&` | `Sum.jsx`, `CharacterResults.jsx` | The history only when there are sums; the detail only when a character is selected |
@@ -128,16 +132,21 @@ Every form follows the same steps:
 
 Colors are defined once as CSS variables in `:root` (`src/index.css`). New styles use `var(--primary)`, `var(--surface)`, `var(--text-muted)`, etc. instead of fixed colors, so every page looks the same.
 
-## The 4 pages
+## The 5 pages
 
-### 1. Sum
+### 1. Dashboard
+
+- One tile per page with how many sums, calculations, submitted forms and viewed characters there are; clicking a tile opens that page.
+- Shows the last 5 actions. Signing in again starts with an empty dashboard.
+
+### 2. Sum
 
 - Two number inputs validated with Zod (empty or invalid numbers show an error under the input).
 - Enter or **Add** shows the operation and the result; **Clear** empties the form.
 - Keeps the last 3 sums.
 - Uses `formatNumber`, so `0.1 + 0.2` shows `0.3`.
 
-### 2. Calculator
+### 3. Calculator
 
 Layout based on the class sketch:
 
@@ -152,7 +161,7 @@ Layout based on the class sketch:
 - The state is handled by `useReducer` with `calculatorReducer` (`src/utils/calculator.js`). Each key sends an action such as `{ type: 'digit', value: '7' }`.
 - Chains operations (`1 + 2 x 4 =` → 12) and shows `Error` when dividing by 0.
 
-### 3. Form
+### 4. Form
 
 Registration form built with **React Hook Form** and validated with a **Zod** schema.
 
@@ -168,7 +177,7 @@ Registration form built with **React Hook Form** and validated with a **Zod** sc
 - Errors are shown under each field after it is touched or when pressing **Submit**.
 - **Submit** simulates sending the data and then shows a summary (the password is masked); **Clear** resets the form.
 
-### 4. Rick and Morty
+### 5. Rick and Morty
 
 Character search using the public [Rick and Morty API](https://rickandmortyapi.com).
 

@@ -8,8 +8,12 @@ import { SCREENS } from './screens.js'
 export default function App() {
   const [user, setUser] = useState(null)
   const [screenId, setScreenId] = useState(null) // null = menu
+  const [activity, setActivity] = useState([]) // what the user did, newest first (shown in the Dashboard)
 
-  const signIn = (username) => setUser(username)
+  const signIn = (username) => {
+    setUser(username)
+    setActivity([])
+  }
 
   const signOut = () => {
     setUser(null)
@@ -18,11 +22,14 @@ export default function App() {
 
   const backToMenu = () => setScreenId(null)
 
+  const addActivity = (text) =>
+    setActivity((previous) => [{ id: previous.length, page: screenId, text }, ...previous])
+
   if (!user) return <Login onLogin={signIn} />
 
   const screen = SCREENS.find((s) => s.id === screenId)
   if (!screen) return <Menu user={user} onOpen={setScreenId} onLogout={signOut} />
 
   const Screen = screen.component
-  return <Screen onBack={backToMenu} />
+  return <Screen onBack={backToMenu} onOpen={setScreenId} activity={activity} onActivity={addActivity} />
 }

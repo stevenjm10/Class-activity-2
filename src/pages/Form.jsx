@@ -17,9 +17,9 @@ const SUMMARY = [
   ['comments', 'Comments'],
 ]
 
-// Page 3 - Registration form: radio, checkbox, password, text, select and textarea,
+// Page 4 - Registration form: radio, checkbox, password, text, select and textarea,
 // managed by React Hook Form and validated with the Zod schema in src/schemas/formSchema.js
-export default function Form({ onBack }) {
+export default function Form({ onBack, onActivity }) {
   const [submitted, setSubmitted] = useState(null)
 
   const form = useForm({ resolver: zodResolver(formSchema), defaultValues, mode: 'onTouched' })
@@ -31,6 +31,7 @@ export default function Form({ onBack }) {
     // Simulates sending the data to a server
     await new Promise((resolve) => setTimeout(resolve, 500))
     setSubmitted({ ...data, password: '•'.repeat(data.password.length) }) // never show the real password
+    onActivity(`Form: ${data.fullName} (${data.accountType})`)
     reset()
   }
 
