@@ -86,7 +86,8 @@ src/
     ├── formatNumber.js      Fixes floating point results (0.1 + 0.2 → 0.3)
     └── calculator.js        Calculator reducer: every key press returns a new state
 ```
-
+  
+  
 ### Why it is organized this way
 
 - **One responsibility per file**: pages draw the screen, hooks hold logic with state, services talk to the API, schemas validate, utils do calculations.
