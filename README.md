@@ -57,21 +57,20 @@ src/
 │   └── Characters.jsx       4. Rick and Morty character search
 │
 ├── components/              Reusable pieces (no page-specific logic)
-│   ├── Card.jsx             Centered white card with a title (layout of every simple screen)
+│   ├── Card.jsx             Centered white card with a title (every screen except Rick and Morty)
 │   ├── Button.jsx           Button with 'primary' and 'light' variants
 │   ├── BackButton.jsx       "← Back to menu" button used by every page
-│   ├── Field.jsx            Label + input/select/textarea + error message
+│   ├── Field.jsx            Label + input/select/textarea + error, connected to React Hook Form
 │   ├── ErrorMessage.jsx     Error text; renders nothing when there is no error
 │   └── characters/          Pieces of the Rick and Morty page
 │       ├── CharacterResults.jsx   Loading / error / empty / list for one search
 │       ├── CharacterCard.jsx      One character in the list
 │       ├── CharacterDetail.jsx    Modal with the character details
-│       ├── Pagination.jsx         Previous / Next buttons
-│       └── statusLabel.js         Shows "unknown" status as "Unknown"
+│       └── Pagination.jsx         Previous / Next buttons
 │
 ├── hooks/                   Custom hooks (reusable logic with state)
 │   ├── useDebounce.js       Waits until the user stops typing
-│   └── useCharacters.js     Loads characters and returns { data, error, loading, retry }
+│   └── useCharacters.js     Loads characters and returns { data, error, retry }
 │
 ├── services/
 │   └── rickAndMortyApi.js   The only place that calls the external API
@@ -89,7 +88,7 @@ src/
 ### Why it is organized this way
 
 - **One responsibility per file**: pages draw the screen, hooks hold logic with state, services talk to the API, schemas validate, utils do calculations.
-- **No duplicated components**: every page uses the same `Card`, `Button`, `BackButton`, `Field` and `ErrorMessage`. A change in one of them updates every screen.
+- **No duplicated components**: `Button` and `BackButton` are shared by every page, `Card` by every screen except Rick and Morty (it needs the full width), and `Field` by the three forms (Login, Sum and Form).
 - **Data-driven UI**: the menu is drawn from `screens.js` and the calculator keys from a `KEYS` list, so there are no repeated blocks of JSX.
 - **Maintainability**: to add a page, create it in `src/pages/` and add one line to `src/app/screens.js`; to change a validation rule, edit only its schema; to change a color, edit only the palette.
 
@@ -121,7 +120,7 @@ Every form follows the same steps:
 
 1. The rules live in a Zod schema (`src/schemas/`).
 2. `useForm({ resolver: zodResolver(schema) })` connects the schema to the form.
-3. Each input is connected with `{...register('name')}`.
+3. `Field` connects each control by its `name`; radio and checkbox use `register` directly.
 4. `handleSubmit(onValid)` runs `onValid` only when the data passes the schema.
 5. Errors come from `formState.errors` and are shown with `Field` / `ErrorMessage`.
 
@@ -173,7 +172,7 @@ Registration form built with **React Hook Form** and validated with a **Zod** sc
 
 Character search using the public [Rick and Morty API](https://rickandmortyapi.com).
 
-- Search by name; `useDebounce` waits until you stop typing.
+- Search by name; `useDebounce` waits 4 seconds after you stop typing.
 - `useCharacters` loads the data and cancels old requests when the search changes.
 - Previous / Next pages; a new search starts again on page 1.
 - Click a character to open a modal with status, species, origin, last location and number of episodes.

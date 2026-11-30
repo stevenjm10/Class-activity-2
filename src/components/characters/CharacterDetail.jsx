@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react'
 import Button from '../Button.jsx'
-import { statusLabel } from './statusLabel.js'
 
 // Modal dialog with the details of one character (uses the native <dialog> element)
 export default function CharacterDetail({ character, onClose }) {
@@ -19,7 +18,7 @@ export default function CharacterDetail({ character, onClose }) {
         <div>
           <h2 id="rm-name">{character.name}</h2>
           <dl>
-            <dt>Status</dt><dd>{statusLabel(character.status)}</dd>
+            <dt>Status</dt><dd>{character.status}</dd>
             <dt>Species</dt><dd>{character.species}</dd>
             <dt>Origin</dt><dd>{character.origin.name}</dd>
             <dt>Last known location</dt><dd>{character.location.name}</dd>

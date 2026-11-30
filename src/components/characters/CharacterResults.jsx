@@ -10,7 +10,7 @@ import Pagination from './Pagination.jsx'
 export default function CharacterResults({ name }) {
   const [page, setPage] = useState(1)
   const [selected, setSelected] = useState(null)
-  const { data, error, loading, retry } = useCharacters(name, page)
+  const { data, error, retry } = useCharacters(name, page)
 
   if (error) {
     return (
@@ -20,7 +20,7 @@ export default function CharacterResults({ name }) {
       </div>
     )
   }
-  if (loading) return <p role="status" className="rm-notice">Loading characters…</p>
+  if (!data) return <p role="status" className="rm-notice">Loading characters…</p>
   if (data.results.length === 0) return <p role="status" className="rm-notice">No results for “{name}”.</p>
 
   const { count, pages } = data.info

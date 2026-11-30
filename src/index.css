@@ -53,7 +53,7 @@ textarea {
   min-height: 80px;
 }
 
-[aria-invalid='true'] {
+:is(input, select, textarea)[aria-invalid='true'] {
   border-color: var(--error);
 }
 
@@ -237,24 +237,11 @@ input[type='checkbox'] {
 }
 
 /* ---------- Calculator ---------- */
-.calculator {
-  width: 280px;
-  background-color: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 15px;
-}
-
-.calculator-back {
-  margin-bottom: 10px;
-}
-
 .display {
   background-color: var(--surface-soft);
   border: 1px solid var(--border);
   border-radius: 5px;
   padding: 10px;
-  margin-bottom: 15px;
   text-align: right;
   height: 55px;
   display: flex;
@@ -269,7 +256,8 @@ input[type='checkbox'] {
 }
 
 .display span {
-  font-size: 28px;
+  font-size: 22px;
+  overflow-x: auto; /* very long results can be scrolled */
 }
 
 .keys {
@@ -280,6 +268,7 @@ input[type='checkbox'] {
 
 .key {
   height: 50px;
+  padding: 0;
   border: 1px solid var(--border);
   border-radius: 5px;
   background-color: var(--surface-soft);
@@ -414,6 +403,13 @@ input[type='checkbox'] {
 }
 
 /* ---------- Rick and Morty characters ---------- */
+
+/* The API sends "unknown" in lowercase */
+.rm-card span::first-letter,
+.rm-detail dd::first-letter {
+  text-transform: uppercase;
+}
+
 .rm-page {
   width: min(100%, 68rem);
   margin: 0 auto;

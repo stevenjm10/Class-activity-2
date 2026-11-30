@@ -9,19 +9,14 @@ import { sumDefaults, sumSchema } from '../schemas/sumSchema.js'
 import { formatNumber } from '../utils/formatNumber.js'
 
 const MAX_HISTORY = 3
+const NUMBER_INPUT = { type: 'number', step: 'any', inputMode: 'decimal', placeholder: '0' }
 
 // Page 1 - Sum: adds two numbers and keeps the last few results
 export default function Sum({ onBack }) {
   const [result, setResult] = useState(null) // { a, b, total }
   const [history, setHistory] = useState([])
 
-  const {
-    register,
-    handleSubmit,
-    reset,
-    setFocus,
-    formState: { errors },
-  } = useForm({ resolver: zodResolver(sumSchema), defaultValues: sumDefaults })
+  const form = useForm({ resolver: zodResolver(sumSchema), defaultValues: sumDefaults })
 
   // Zod already turned num1 and num2 into numbers
   const add = ({ num1, num2 }) => {
@@ -31,34 +26,19 @@ export default function Sum({ onBack }) {
   }
 
   const clear = () => {
-    reset()
+    form.reset()
     setResult(null)
     // Wait for the reset to be drawn, then put the cursor back in the first input
-    setTimeout(() => setFocus('num1'))
+    setTimeout(() => form.setFocus('num1'))
   }
-
-  // Both inputs are the same, only the name and label change
-  const numberInput = (name, label) => (
-    <Field id={name} label={label} error={errors[name]?.message}>
-      <input
-        id={name}
-        type="number"
-        inputMode="decimal"
-        step="any"
-        placeholder="0"
-        aria-invalid={Boolean(errors[name])}
-        {...register(name)}
-      />
-    </Field>
-  )
 
   return (
     <Card title="Sum">
-      <form className="stack" onSubmit={handleSubmit(add)} noValidate>
+      <form className="stack" onSubmit={form.handleSubmit(add)} noValidate>
         <div className="sum-inputs">
-          {numberInput('num1', 'Number 1')}
+          <Field name="num1" label="Number 1" form={form} {...NUMBER_INPUT} />
           <span className="plus-sign" aria-hidden="true">+</span>
-          {numberInput('num2', 'Number 2')}
+          <Field name="num2" label="Number 2" form={form} {...NUMBER_INPUT} />
         </div>
 
         <div className="sum-result" aria-live="polite">

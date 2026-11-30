@@ -7,25 +7,13 @@ import { loginDefaults, loginSchema } from '../schemas/loginSchema.js'
 
 // Login screen: any non-empty username and password are accepted (simulated sign in)
 export default function Login({ onLogin }) {
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm({ resolver: zodResolver(loginSchema), defaultValues: loginDefaults })
-
-  const signIn = ({ username }) => onLogin(username)
+  const form = useForm({ resolver: zodResolver(loginSchema), defaultValues: loginDefaults })
 
   return (
     <Card title="Sign in">
-      <form className="stack" onSubmit={handleSubmit(signIn)} noValidate>
-        <Field id="username" label="Username" error={errors.username?.message}>
-          <input id="username" placeholder="Username" autoComplete="username" aria-invalid={Boolean(errors.username)} {...register('username')} />
-        </Field>
-
-        <Field id="password" label="Password" error={errors.password?.message}>
-          <input id="password" type="password" placeholder="Password" autoComplete="current-password" aria-invalid={Boolean(errors.password)} {...register('password')} />
-        </Field>
-
+      <form className="stack" onSubmit={form.handleSubmit(({ username }) => onLogin(username))} noValidate>
+        <Field name="username" label="Username" form={form} placeholder="Username" autoComplete="username" />
+        <Field name="password" label="Password" form={form} type="password" placeholder="Password" autoComplete="current-password" />
         <Button type="submit">Sign in</Button>
       </form>
     </Card>

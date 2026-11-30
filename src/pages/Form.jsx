@@ -22,15 +22,10 @@ const SUMMARY = [
 export default function Form({ onBack }) {
   const [submitted, setSubmitted] = useState(null)
 
-  const {
-    register,
-    handleSubmit,
-    reset,
-    control,
-    formState: { errors, isSubmitting },
-  } = useForm({ resolver: zodResolver(formSchema), defaultValues, mode: 'onTouched' })
+  const form = useForm({ resolver: zodResolver(formSchema), defaultValues, mode: 'onTouched' })
+  const { register, reset, formState: { errors, isSubmitting } } = form
 
-  const commentsLength = useWatch({ control, name: 'comments' })?.length ?? 0
+  const commentsLength = useWatch({ control: form.control, name: 'comments' }).length
 
   const onSubmit = async (data) => {
     // Simulates sending the data to a server
@@ -38,9 +33,6 @@ export default function Form({ onBack }) {
     setSubmitted({ ...data, password: '•'.repeat(data.password.length) }) // never show the real password
     reset()
   }
-
-  // Common props for the text controls: register + red border when invalid
-  const textControl = (name) => ({ id: name, 'aria-invalid': Boolean(errors[name]), ...register(name) })
 
   return (
     <Card title="Registration form" wide>
@@ -58,7 +50,7 @@ export default function Form({ onBack }) {
           <Button onClick={() => setSubmitted(null)}>Fill in again</Button>
         </div>
       ) : (
-        <form className="form-grid" onSubmit={handleSubmit(onSubmit)} noValidate>
+        <form className="form-grid" onSubmit={form.handleSubmit(onSubmit)} noValidate>
           {/* Layout follows the class sketch: options | password, name, select | textarea, buttons */}
           <div className="stack area-options">
             <fieldset className="form-options">
@@ -79,29 +71,23 @@ export default function Form({ onBack }) {
             <ErrorMessage>{errors.acceptTerms?.message}</ErrorMessage>
           </div>
 
-          <Field id="password" label="Password" error={errors.password?.message} className="area-password">
-            <input type="password" placeholder="••••••••" autoComplete="new-password" {...textControl('password')} />
+          <Field
+            name="password" label="Password" form={form} className="area-password"
+            type="password" placeholder="••••••••" autoComplete="new-password"
+          />
+
+          <Field name="fullName" label="Full name" form={form} className="area-name" placeholder="John Doe" autoComplete="name" />
+
+          <Field name="subject" label="Subject" form={form} className="area-subject" as="select">
+            <option value="" disabled>Select a subject</option>
+            {SUBJECTS.map((subject) => <option key={subject}>{subject}</option>)}
           </Field>
 
-          <Field id="fullName" label="Full name" error={errors.fullName?.message} className="area-name">
-            <input placeholder="John Doe" autoComplete="name" {...textControl('fullName')} />
-          </Field>
-
-          <Field id="subject" label="Subject" error={errors.subject?.message} className="area-subject">
-            <select {...textControl('subject')}>
-              <option value="" disabled>Select a subject</option>
-              {SUBJECTS.map((subject) => (
-                <option key={subject} value={subject}>{subject}</option>
-              ))}
-            </select>
-          </Field>
-
-          <Field id="comments" label="Comments" error={errors.comments?.message} className="area-comments">
-            <textarea rows={4} placeholder="Write something…" {...textControl('comments')} />
-            <small className={commentsLength > COMMENTS_MAX ? 'counter error' : 'counter'}>
-              {commentsLength}/{COMMENTS_MAX}
-            </small>
-          </Field>
+          <Field
+            name="comments" label="Comments" form={form} className="area-comments"
+            as="textarea" rows={4} placeholder="Write something…"
+            hint={<small className="counter">{commentsLength}/{COMMENTS_MAX}</small>}
+          />
 
           <div className="form-actions">
             <Button variant="light" onClick={() => reset()}>Clear</Button>
