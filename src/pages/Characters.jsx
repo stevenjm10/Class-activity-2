@@ -5,8 +5,8 @@ import { useDebounce } from '../hooks/useDebounce.js'
 
 const SEARCH_DELAY = 4000 // milliseconds
 
-// Page 4 - Rick and Morty character search (https://rickandmortyapi.com)
-export default function Characters({ onBack }) {
+// Page 5 - Rick and Morty character search (https://rickandmortyapi.com)
+export default function Characters({ onBack, onActivity }) {
   const [text, setText] = useState('')
   const name = useDebounce(text.trim(), SEARCH_DELAY) // searches 4 seconds after the user stops typing
 
@@ -21,7 +21,7 @@ export default function Characters({ onBack }) {
       </label>
 
       {/* key={name}: a new search shows fresh results starting on page 1 */}
-      <CharacterResults key={name} name={name} />
+      <CharacterResults key={name} name={name} onActivity={onActivity} />
     </main>
   )
 }

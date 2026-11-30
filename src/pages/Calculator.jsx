@@ -22,9 +22,17 @@ const KEYS = [
   { label: '.', kind: 'digit', action: { type: 'dot' } },
 ]
 
-// Page 2 - Calculator: the state lives in a reducer (src/utils/calculator.js); this component only draws it
-export default function Calculator({ onBack }) {
+// Page 3 - Calculator: the state lives in a reducer (src/utils/calculator.js); this component only draws it
+export default function Calculator({ onBack, onActivity }) {
   const [state, dispatch] = useReducer(calculatorReducer, initialState)
+
+  const press = (action) => {
+    const next = calculatorReducer(state, action)
+    if (action.type === 'equals' && next !== state) {
+      onActivity(`Calculator: ${state.firstNumber} ${state.operator} ${state.display} = ${next.display}`)
+    }
+    dispatch(action)
+  }
 
   return (
     <Card title="Calculator">
@@ -35,7 +43,7 @@ export default function Calculator({ onBack }) {
 
       <div className="keys">
         {KEYS.map((key) => (
-          <button key={key.label} type="button" className={`key key-${key.kind}`} onClick={() => dispatch(key.action)}>
+          <button key={key.label} type="button" className={`key key-${key.kind}`} onClick={() => press(key.action)}>
             {key.label}
           </button>
         ))}
