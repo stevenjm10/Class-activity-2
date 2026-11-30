@@ -171,9 +171,67 @@ input[type='checkbox'] {
   margin: 0;
 }
 
+/* Small title inside a card */
+.section-title {
+  margin: 0 0 4px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.muted {
+  margin: 0;
+  color: var(--text-muted);
+}
+
 /* ==========================================================================
    4. Pages (src/pages)
    ========================================================================== */
+
+/* ---------- Dashboard ---------- */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 10px;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background-color: var(--surface-soft);
+  color: var(--text);
+  text-align: left;
+}
+
+.tile:hover {
+  border-color: var(--primary);
+}
+
+.tile span {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.tile strong {
+  font-size: 28px;
+}
+
+.recent {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.recent li {
+  padding: 6px 0;
+  border-top: 1px solid var(--secondary);
+  overflow-wrap: anywhere;
+}
 
 /* ---------- Sum ---------- */
 .sum-inputs {
@@ -216,12 +274,6 @@ input[type='checkbox'] {
 .sum-history {
   border-top: 1px solid var(--secondary);
   padding-top: 8px;
-}
-
-.sum-history h2 {
-  margin: 0 0 4px;
-  font-size: 13px;
-  color: var(--text-muted);
 }
 
 .sum-history ul {
