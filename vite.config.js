@@ -1,7 +1,7 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-// https://vite.dev/config/
+// Vite configuration: adds React support (https://vite.dev/config/)
 export default defineConfig({
   plugins: [react()],
 })
