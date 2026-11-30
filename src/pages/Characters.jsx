@@ -3,10 +3,12 @@ import BackButton from '../components/BackButton.jsx'
 import CharacterResults from '../components/characters/CharacterResults.jsx'
 import { useDebounce } from '../hooks/useDebounce.js'
 
+const SEARCH_DELAY = 4000 // milliseconds
+
 // Page 4 - Rick and Morty character search (https://rickandmortyapi.com)
 export default function Characters({ onBack }) {
   const [text, setText] = useState('')
-  const name = useDebounce(text.trim(), 350) // searches only after the user stops typing
+  const name = useDebounce(text.trim(), SEARCH_DELAY) // searches 4 seconds after the user stops typing
 
   return (
     <main className="rm-page">

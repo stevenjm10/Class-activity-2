@@ -1,4 +1,5 @@
 import { useReducer } from 'react'
+import Card from '../components/Card.jsx'
 import BackButton from '../components/BackButton.jsx'
 import { calculatorReducer, initialState } from '../utils/calculator.js'
 
@@ -26,23 +27,21 @@ export default function Calculator({ onBack }) {
   const [state, dispatch] = useReducer(calculatorReducer, initialState)
 
   return (
-    <main className="page">
-      <section className="calculator">
-        <BackButton className="calculator-back" onClick={onBack} />
+    <Card title="Calculator">
+      <div className="display" aria-live="polite">
+        <small>{state.operator && `${state.firstNumber} ${state.operator}`}</small>
+        <span>{state.display}</span>
+      </div>
 
-        <div className="display" aria-live="polite">
-          <small>{state.operator ? `${state.firstNumber} ${state.operator}` : ''}</small>
-          <span>{state.display}</span>
-        </div>
+      <div className="keys">
+        {KEYS.map((key) => (
+          <button key={key.label} type="button" className={`key key-${key.kind}`} onClick={() => dispatch(key.action)}>
+            {key.label}
+          </button>
+        ))}
+      </div>
 
-        <div className="keys">
-          {KEYS.map((key) => (
-            <button key={key.label} type="button" className={`key key-${key.kind}`} onClick={() => dispatch(key.action)}>
-              {key.label}
-            </button>
-          ))}
-        </div>
-      </section>
-    </main>
+      <BackButton onClick={onBack} />
+    </Card>
   )
 }
