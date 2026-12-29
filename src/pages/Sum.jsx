@@ -35,7 +35,7 @@ export default function Sum({ onBack, onActivity }) {
 
   return (
     <Card title="Sum">
-      <form className="stack" onSubmit={form.handleSubmit(add)} noValidate>
+      <form className="stack" onSubmit={form.handleSubmit(add, () => setResult(null))} noValidate>
         <div className="sum-inputs">
           <Field name="num1" label="Number 1" form={form} {...NUMBER_INPUT} />
           <span className="plus-sign" aria-hidden="true">+</span>
