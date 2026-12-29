@@ -182,7 +182,7 @@ Registration form built with **React Hook Form** and validated with a **Zod** sc
 
 Character search using the public [Rick and Morty API](https://rickandmortyapi.com).
 
-- Search by name; `useDebounce` waits 4 seconds after you stop typing.
+- Search by name; `useDebounce` waits 500 milliseconds after you stop typing.
 - `useCharacters` loads the data and cancels old requests when the search changes.
 - Previous / Next pages; a new search starts again on page 1.
 - Click a character to open a modal with status, species, origin, last location and number of episodes.

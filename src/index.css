@@ -308,8 +308,7 @@ input[type='checkbox'] {
 }
 
 .display span {
-  font-size: 22px;
-  overflow-x: auto; /* very long results can be scrolled */
+  font-size: 18px; /* the longest result (22 characters) fits without being cut */
 }
 
 .keys {
