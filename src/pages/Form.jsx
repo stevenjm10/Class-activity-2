@@ -7,15 +7,18 @@ import Button from '../components/Button.jsx'
 import BackButton from '../components/BackButton.jsx'
 import ErrorMessage from '../components/ErrorMessage.jsx'
 import { ACCOUNT_TYPES, COMMENTS_MAX, SUBJECTS, defaultValues, formSchema } from '../schemas/formSchema.js'
+import { submitForm } from '../services/formService.js'
 
 // Labels for the summary shown after submitting
 const SUMMARY = [
   ['accountType', 'Account type'],
   ['fullName', 'Full name'],
-  ['password', 'Password'],
   ['subject', 'Subject'],
   ['comments', 'Comments'],
 ]
+
+// Moves the focus to an element when it appears, so a screen reader reads it
+const focusOnShow = (element) => element?.focus()
 
 // Page 4 - Registration form: radio, checkbox, password, text, select and textarea,
 // managed by React Hook Form and validated with the Zod schema in src/schemas/formSchema.js
@@ -25,21 +28,32 @@ export default function Form({ onBack, onActivity }) {
   const form = useForm({ resolver: zodResolver(formSchema), defaultValues, mode: 'onTouched' })
   const { register, reset, formState: { errors, isSubmitting } } = form
 
-  const commentsLength = useWatch({ control: form.control, name: 'comments' }).length
+  const commentsLength = useWatch({ control: form.control, name: 'comments' }).trim().length // same text the schema checks
 
   const onSubmit = async (data) => {
-    // Simulates sending the data to a server
-    await new Promise((resolve) => setTimeout(resolve, 500))
-    setSubmitted({ ...data, password: '•'.repeat(data.password.length) }) // never show the real password
-    onActivity(`Form: ${data.fullName} (${data.accountType})`)
+    try {
+      const saved = await submitForm(data)
+      setSubmitted(saved)
+      onActivity(`Form: ${saved.fullName} (${saved.accountType})`)
+      reset()
+    } catch {
+      // The fields keep what the user wrote, so they can send it again
+      form.setError('root', { message: 'The form could not be sent. Check your connection and try again.' })
+    }
+  }
+
+  // Empties the form, waits until it is drawn and puts the cursor back at the start
+  const startAgain = () => {
     reset()
+    setSubmitted(null)
+    setTimeout(() => form.setFocus('accountType'))
   }
 
   return (
     <Card title="Registration form" wide>
       {submitted ? (
         <div className="stack">
-          <p className="form-success">✔ Form submitted</p>
+          <p className="form-success" tabIndex={-1} ref={focusOnShow}>✔ Form submitted</p>
           <dl className="form-summary">
             {SUMMARY.map(([key, label]) => (
               <div key={key} className="form-summary-row">
@@ -47,14 +61,20 @@ export default function Form({ onBack, onActivity }) {
                 <dd>{submitted[key]}</dd>
               </div>
             ))}
+            <div className="form-summary-row">
+              <dt>Terms</dt>
+              <dd>Accepted</dd>
+            </div>
           </dl>
-          <Button onClick={() => setSubmitted(null)}>Fill in again</Button>
+          <Button onClick={startAgain}>Fill in again</Button>
         </div>
       ) : (
         <form className="form-grid" onSubmit={form.handleSubmit(onSubmit)} noValidate>
           {/* Layout follows the class sketch: options | password, name, select | textarea, buttons */}
+          <p className="muted area-note">All fields are required.</p>
+
           <div className="stack area-options">
-            <fieldset className="form-options">
+            <fieldset className="form-options" aria-describedby={errors.accountType && 'accountType-error'}>
               <legend>Account type</legend>
               {ACCOUNT_TYPES.map((type) => (
                 <label key={type} className="form-check">
@@ -63,13 +83,16 @@ export default function Form({ onBack, onActivity }) {
                 </label>
               ))}
             </fieldset>
-            <ErrorMessage>{errors.accountType?.message}</ErrorMessage>
+            <ErrorMessage id="accountType-error">{errors.accountType?.message}</ErrorMessage>
 
             <label className="form-check">
-              <input type="checkbox" {...register('acceptTerms')} />
+              <input
+                type="checkbox" aria-invalid={Boolean(errors.acceptTerms)}
+                aria-describedby={errors.acceptTerms && 'acceptTerms-error'} {...register('acceptTerms')}
+              />
               I accept the terms and conditions
             </label>
-            <ErrorMessage>{errors.acceptTerms?.message}</ErrorMessage>
+            <ErrorMessage id="acceptTerms-error">{errors.acceptTerms?.message}</ErrorMessage>
           </div>
 
           <Field
@@ -90,8 +113,12 @@ export default function Form({ onBack, onActivity }) {
             hint={<small className="counter">{commentsLength}/{COMMENTS_MAX}</small>}
           />
 
+          <div className="area-error">
+            <ErrorMessage>{errors.root?.message}</ErrorMessage>
+          </div>
+
           <div className="form-actions">
-            <Button variant="light" onClick={() => reset()}>Clear</Button>
+            <Button variant="light" onClick={startAgain} disabled={isSubmitting}>Clear</Button>
             <Button type="submit" disabled={isSubmitting}>{isSubmitting ? 'Sending…' : 'Submit'}</Button>
           </div>
         </form>
