@@ -8,7 +8,8 @@ const SEARCH_DELAY = 500 // milliseconds
 // Page 5 - Rick and Morty character search (https://rickandmortyapi.com)
 export default function Characters({ onBack, onActivity }) {
   const [text, setText] = useState('')
-  const name = useDebounce(text.trim(), SEARCH_DELAY) // searches 500 milliseconds after the user stops typing
+  const search = text.trim().replace(/\s+/g, ' ') // the API finds nothing with two spaces together
+  const name = useDebounce(search, SEARCH_DELAY) // searches 500 milliseconds after the user stops typing
 
   return (
     <main className="rm-page">
