@@ -29,6 +29,7 @@ Open the URL shown in the terminal (http://localhost:5173 by default). Any non-e
 | `npm run dev` | Starts the app in development mode |
 | `npm run build` | Builds the app for production into `dist/` |
 | `npm run lint` | Checks the code with oxlint |
+| `npm test` | Tests the calls to the Rick and Morty API, without the network |
 
 ## Flow
 
@@ -78,17 +79,19 @@ src/
 │   ├── Field.jsx            Label + input/select/textarea + error, connected to React Hook Form
 │   ├── ErrorMessage.jsx     Error text; renders nothing when there is no error
 │   └── characters/          Pieces of the Rick and Morty page
-│       ├── CharacterResults.jsx   Loading / error / empty / list for one search
+│       ├── CharacterResults.jsx   One search: its total, its pages and the selected character
+│       ├── CharacterList.jsx      Loading / error / empty / list for one page
 │       ├── CharacterCard.jsx      One character in the list
 │       ├── CharacterDetail.jsx    Modal with the character details
 │       └── Pagination.jsx         Previous / Next buttons
 │
 ├── hooks/                   Custom hooks (reusable logic with state)
 │   ├── useDebounce.js       Waits until the user stops typing
-│   └── useCharacters.js     Loads characters and returns { data, error, retry }
+│   └── useCharacters.js     Loads characters and returns { data, error, loading, retry }
 │
 ├── services/
 │   ├── rickAndMortyApi.js   The only place that calls the external API
+│   ├── rickAndMortyApi.test.js  Its tests: npm test
 │   └── formService.js       Simulates sending the registration form
 │
 ├── schemas/                 Zod validation rules, one file per form
@@ -126,12 +129,12 @@ Pages receive callbacks as props (`onBack`, `onOpen`, `onLogout`, `onActivity`) 
 | Pattern | Where | What it decides |
 |---------|-------|-----------------|
 | Early `return` | `App.jsx` | Login if there is no user, Menu if no page is open, otherwise the open page |
-| Early `return` | `CharacterResults.jsx` | Error, loading, "no results" or the list of characters |
+| Early `return` | `CharacterList.jsx` | Loading, error, "no results" or the list of characters |
 | Component that returns `null` | `ErrorMessage.jsx` | Shows the error only when there is a message |
 | Ternary `? :` | `Dashboard.jsx` | The recent activity, or a message when there is none |
 | Ternary `? :` | `Form.jsx` | The form, or the summary after submitting |
 | Ternary `? :` | `Sum.jsx` | "Result" and 0, or the last operation and its total |
-| `&&` | `Sum.jsx`, `CharacterResults.jsx` | The history only when there are sums; the detail only when a character is selected |
+| `&&` | `Sum.jsx`, `CharacterResults.jsx` | The history only when there are sums; the page buttons only when there are characters, and the detail only when one is selected |
 
 ### Forms: React Hook Form + Zod
 
@@ -210,8 +213,9 @@ Character search using the public [Rick and Morty API](https://rickandmortyapi.c
 
 - Search by name; `useDebounce` waits 500 milliseconds after you stop typing.
 - `useCharacters` loads the data and cancels old requests when the search changes.
-- Previous / Next pages; a new search starts again on page 1.
-- Click a character to open a modal with status, species, origin, last location and number of episodes.
+- Previous / Next pages; a new search starts again on page 1. The buttons stay when a page fails, so you can go back.
+- When the API fails or does not answer in 10 seconds, the page says so and offers **Try again**.
+- Click a character to open a modal with status, species, origin, last location and number of episodes. **Close**, Escape or a click outside close it, and the focus goes back to the character.
 
 ![Rick and Morty page with the search "morty"](docs/screenshots/characters.png)
 
@@ -227,6 +231,7 @@ Character search using the public [Rick and Morty API](https://rickandmortyapi.c
 | Form | Name `12345` | "Use only letters, spaces, hyphens and apostrophes" |
 | Form | Fill it in and turn on **Offline** in the Network tab of the browser | The form cannot be sent and keeps the data |
 | Rick and Morty | Search `morty`, then a name that does not exist | A list of characters, then "No results" |
+| Rick and Morty | Turn on **Offline** in the Network tab and press **Next**; then turn it off and press **Try again** | An error with the page buttons still there, then the characters |
 | Dashboard | Open it after using the other pages | The counters and the recent activity |
 
 On 2026-12-29 these pages were checked in Microsoft Edge at 1100 and 375 pixels wide, with an automatic accessibility check (axe, WCAG 2.1 AA) and no problems found.
@@ -235,4 +240,4 @@ On 2026-12-29 these pages were checked in Microsoft Edge at 1100 and 375 pixels 
 
 - The login is simulated: it accepts any username and password, and there is no user database.
 - The form is not saved on a server. All the data is lost when the page is reloaded.
-- The Rick and Morty page needs an internet connection.
+- The Rick and Morty page needs an internet connection. The API blocks the browser for 10 seconds after about 40 requests, and each page of characters asks for 20 pictures, so going through three pages quickly shows the error.
