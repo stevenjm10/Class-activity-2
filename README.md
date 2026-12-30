@@ -240,4 +240,4 @@ On 2026-12-29 these pages were checked in Microsoft Edge at 1100 and 375 pixels 
 
 - The login is simulated: it accepts any username and password, and there is no user database.
 - The form is not saved on a server. All the data is lost when the page is reloaded.
-- The Rick and Morty page needs an internet connection.
+- The Rick and Morty page needs an internet connection. The API blocks the browser for 10 seconds after about 40 requests, and each page of characters asks for 20 pictures, so going through three pages quickly shows the error.
